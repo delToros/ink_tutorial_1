@@ -29,7 +29,9 @@ public class DialogueTrigger : MonoBehaviour
             // If player presed INTERTACT Button
             if (InputManager.GetInstance().GetInteractPressed())
             {
-                Debug.Log(inkJSON.text);
+                // new
+                //Debug.Log(inkJSON.text);
+                DialogueManager.GetInstance().EnterDialogueMode(inkJSON);
             }
         }
         else
