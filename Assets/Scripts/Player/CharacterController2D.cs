@@ -32,6 +32,12 @@ public class CharacterController2D : MonoBehaviour
 
     private void FixedUpdate()
     {
+        // 1
+        if (DialogueManager.GetInstance().dialogueIsPlaying)
+        {
+            return;
+        }
+
         UpdateIsGrounded();
 
         HandleHorizontalMovement();

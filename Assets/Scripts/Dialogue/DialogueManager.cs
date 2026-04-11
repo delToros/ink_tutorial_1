@@ -1,6 +1,8 @@
 using UnityEngine;
 using TMPro;
 using Ink.Runtime;
+using System.Collections;
+using System.Collections.Generic;
 
 public class DialogueManager : MonoBehaviour
 {
@@ -8,9 +10,13 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private GameObject dialoguePanel;
     [SerializeField] private TextMeshProUGUI dialogueText;
 
+    [Header("Choices UI")]
+    [SerializeField] private GameObject[] choices;
+    private TextMeshProUGUI[] choicesText;
+
     private Story currentStory; // To keep track of the current Ink File to display
 
-    private bool dialogueIsPlaying;
+    public bool dialogueIsPlaying { get; private set; }
 
     private static DialogueManager instance;
 
@@ -32,6 +38,17 @@ public class DialogueManager : MonoBehaviour
     {
         dialogueIsPlaying = false;
         dialoguePanel.SetActive(false);
+
+        // We initialize choicesText to be an array of the same lenght as our choices
+        choicesText = new TextMeshProUGUI[choices.Length];// get all of the choices text
+
+        // for each choice in the choices array we will initialize corresponding text using index of that choice so that they match
+        int index = 0;
+        foreach(GameObject choice in choices)
+        {
+            choicesText[index] = choice.GetComponentInChildren<TextMeshProUGUI>();
+            index++;
+        }
     }
 
     // Will handle traversing the logic of the ink stroy
@@ -62,8 +79,11 @@ public class DialogueManager : MonoBehaviour
         ContinueStory();
     }
 
-    private void ExitDialogueMode()
+    // 1
+    private IEnumerator ExitDialogueMode()
     {
+        yield return new WaitForSeconds(0.2f);
+
         dialogueIsPlaying = false;
         dialoguePanel.SetActive(false);
         dialogueText.text = "";
@@ -77,10 +97,43 @@ public class DialogueManager : MonoBehaviour
         {
             // Continue() - gives next line of dialogue - its poping next line out of a STACK
             dialogueText.text = currentStory.Continue();
+
+            // Display choices if any for this dialogue line
+            DisplayChoices();
         }
         else // No new lines of story
         {
-            ExitDialogueMode();
+            // 2
+            StartCoroutine(ExitDialogueMode());
+        }
+    }
+
+    // display choices according ink story
+    private void DisplayChoices()
+    {
+        List<Choice> currentChoices = currentStory.currentChoices;
+
+        // Make sure our UI can support the number of choices coming in
+        if (currentChoices.Count > choices.Length)
+        {
+            Debug.LogError($"More Choices were given that the UI can support.\nNumber of choices given {currentChoices.Count}");
+        }
+
+        // Loop through our choices gameobjects in the UI and display them according to the current choices from the ink story
+        int index = 0;
+
+        // enable and initilize the choices up to the amount of choices for this line of dialogue
+        foreach (Choice choice in currentChoices)
+        {
+            choices[index].gameObject.SetActive(true);
+            choicesText[index].text = choice.text;
+            index++;
+        }
+
+        // go through the remaining choices the UI supports and make sure they're hidden
+        for (int i = index; i < choices.Length; i++)
+        {
+            choices[i].gameObject.SetActive(false);
         }
     }
 }

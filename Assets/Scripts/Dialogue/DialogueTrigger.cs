@@ -22,7 +22,8 @@ public class DialogueTrigger : MonoBehaviour
     // Show visual cue if player is in range
     private void Update()
     {
-        if (playerInRange)
+        // 1 add &&
+        if (playerInRange && !DialogueManager.GetInstance().dialogueIsPlaying)
         {
             visualCue.SetActive(true);
 
